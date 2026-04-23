@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OptiCare Vision Center - Optical Hospital Management System for tracking client data, eye examinations, prescriptions, appointments and orders">
+  <title>OptiCare HMS — Optical Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">👁️</div>
+      <div class="brand-text"><h2 id="companyName">OptiCare</h2><span>Vision Center</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a class="nav-item active" data-page="dashboard"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <a class="nav-item" data-page="clients"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Clients</a>
+      <div class="nav-section">Clinical</div>
+      <a class="nav-item" data-page="examinations"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Examinations</a>
+      <a class="nav-item" data-page="appointments"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Appointments</a>
+      <div class="nav-section">Business</div>
+      <a class="nav-item" data-page="orders"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>Orders</a>
+      <a class="nav-item" data-page="frames"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 7V5a2 2 0 012-2h6a2 2 0 012 2v2"/></svg>Frames</a>
+      <a class="nav-item" data-page="payments"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>Payments</a>
+      <div class="nav-section">System</div>
+      <a class="nav-item" data-page="settings"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="top-bar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-toggle" onclick="App.toggleSidebar()">☰</button>
+        <div class="search-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="globalSearch" placeholder="Search clients...">
+        </div>
+      </div>
+      <div class="user-menu"><div class="user-avatar">A</div></div>
+    </header>
+
+    <div class="content-area">
+      <div class="page active" id="page-dashboard"></div>
+      <div class="page" id="page-clients"></div>
+      <div class="page" id="page-client-profile"></div>
+      <div class="page" id="page-examinations"></div>
+      <div class="page" id="page-appointments"></div>
+      <div class="page" id="page-orders"></div>
+      <div class="page" id="page-frames"></div>
+      <div class="page" id="page-payments"></div>
+      <div class="page" id="page-settings"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<!-- Client Modal -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="clientModalTitle">Add New Client</h2><button class="modal-close" onclick="App.closeModal('clientModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="clientForm" onsubmit="event.preventDefault();Clients.saveClient()">
+        <div class="form-group"><label>Full Name *</label><input type="text" name="fullName" required placeholder="Enter full name"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone</label><input type="text" name="phone" placeholder="Phone number"></div>
+          <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="Email address"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Date of Birth</label><input type="date" name="dob"></div>
+          <div class="form-group"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group"><label>National ID</label><input type="text" name="nationalId" placeholder="ID number"></div>
+        <div class="form-group"><label>Address</label><input type="text" name="address" placeholder="Full address"></div>
+        <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Additional notes..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('clientModal')">Cancel</button><button class="btn btn-primary" onclick="Clients.saveClient()">Save Client</button></div>
+  </div>
+</div>
+
+<!-- Examination Modal -->
+<div class="modal-overlay" id="examModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header"><h2 id="examModalTitle">New Eye Examination</h2><button class="modal-close" onclick="App.closeModal('examModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="examForm" onsubmit="event.preventDefault();Examinations.saveExam()">
+        <div class="form-row">
+          <div class="form-group"><label>Client *</label><select name="clientId" id="examClientSelect"><option value="">Select</option></select></div>
+          <div class="form-group"><label>Exam Date</label><input type="date" name="examDate"></div>
+        </div>
+        <div class="form-section">Right Eye (OD)</div>
+        <div class="form-row-4">
+          <div class="form-group"><label>Sphere</label><input type="text" name="odSphere" placeholder="e.g. -2.50"></div>
+          <div class="form-group"><label>Cylinder</label><input type="text" name="odCylinder" placeholder="e.g. -0.75"></div>
+          <div class="form-group"><label>Axis</label><input type="text" name="odAxis" placeholder="e.g. 180"></div>
+          <div class="form-group"><label>Visual Acuity</label><input type="text" name="odVA" placeholder="e.g. 20/20"></div>
+        </div>
+        <div class="form-section">Left Eye (OS)</div>
+        <div class="form-row-4">
+          <div class="form-group"><label>Sphere</label><input type="text" name="osSphere" placeholder="e.g. -2.25"></div>
+          <div class="form-group"><label>Cylinder</label><input type="text" name="osCylinder" placeholder="e.g. -0.50"></div>
+          <div class="form-group"><label>Axis</label><input type="text" name="osAxis" placeholder="e.g. 175"></div>
+          <div class="form-group"><label>Visual Acuity</label><input type="text" name="osVA" placeholder="e.g. 20/20"></div>
+        </div>
+        <div class="form-section">Additional</div>
+        <div class="form-row">
+          <div class="form-group"><label>PD (mm)</label><input type="text" name="pd" placeholder="e.g. 63"></div>
+          <div class="form-group"><label>Near Add</label><input type="text" name="nearAdd" placeholder="e.g. +1.00"></div>
+        </div>
+        <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Optometrist notes..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('examModal')">Cancel</button><button class="btn btn-primary" onclick="Examinations.saveExam()">Save Examination</button></div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-overlay" id="apptModal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="apptModalTitle">New Appointment</h2><button class="modal-close" onclick="App.closeModal('apptModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="apptForm" onsubmit="event.preventDefault();Appointments.saveAppt()">
+        <div class="form-group"><label>Client *</label><select name="clientId" id="apptClientSelect"><option value="">Select</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Date *</label><input type="date" name="date" required></div>
+          <div class="form-group"><label>Time</label><input type="time" name="time"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Type</label><select name="type"><option>Eye Exam</option><option>Follow-up</option><option>Fitting</option><option>Consultation</option><option>Contact Lens</option><option>Other</option></select></div>
+          <div class="form-group"><label>Status</label><select name="status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option><option>No-show</option></select></div>
+        </div>
+        <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Appointment notes..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('apptModal')">Cancel</button><button class="btn btn-primary" onclick="Appointments.saveAppt()">Save Appointment</button></div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="orderModalTitle">New Order</h2><button class="modal-close" onclick="App.closeModal('orderModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="orderForm" onsubmit="event.preventDefault();Orders.saveOrder()">
+        <div class="form-group"><label>Client *</label><select name="clientId" id="orderClientSelect"><option value="">Select</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Frame Type</label><input type="text" name="frameType" placeholder="e.g. Ray-Ban RB5154"></div>
+          <div class="form-group"><label>Lens Type</label><select name="lensType"><option value="">Select</option><option>Single Vision</option><option>Bifocal</option><option>Progressive</option><option>Reading</option><option>Contact Lens</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Coating</label><select name="coating"><option value="">Select</option><option>Anti-reflective</option><option>Blue-light filter</option><option>Anti-scratch</option><option>UV Protection</option><option>Photochromic</option></select></div>
+          <div class="form-group"><label>Tint</label><input type="text" name="tint" placeholder="e.g. Clear, Light gray"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Total Price</label><input type="number" name="totalPrice" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>Status</label><select name="status"><option>Pending</option><option>Processing</option><option>Ready</option><option>Delivered</option><option>Cancelled</option></select></div>
+        </div>
+        <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Order notes..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('orderModal')">Cancel</button><button class="btn btn-primary" onclick="Orders.saveOrder()">Save Order</button></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<!-- Frame Modal -->
+<div class="modal-overlay" id="frameModal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="frameModalTitle">Add Frame</h2><button class="modal-close" onclick="App.closeModal('frameModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="frameForm" onsubmit="event.preventDefault();Frames.saveFrame()">
+        <div class="form-row">
+          <div class="form-group"><label>Brand *</label><input type="text" name="brand" required placeholder="e.g. Ray-Ban"></div>
+          <div class="form-group"><label>Model *</label><input type="text" name="model" required placeholder="e.g. RB5154"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>SKU</label><input type="text" name="sku" placeholder="Stock keeping unit"></div>
+          <div class="form-group"><label>Category</label><select name="category"><option value="">Select</option><option>Full Rim</option><option>Half Rim</option><option>Rimless</option><option>Aviator</option><option>Cat Eye</option><option>Round</option><option>Square</option><option>Sport</option><option>Kids</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Color</label><input type="text" name="color" placeholder="e.g. Black/Gold"></div>
+          <div class="form-group"><label>Material</label><select name="material"><option value="">Select</option><option>Metal</option><option>Acetate</option><option>Titanium</option><option>TR-90</option><option>Stainless Steel</option><option>Wood</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group"><label>Size</label><input type="text" name="size" placeholder="e.g. 52-18-140"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Selling Price</label><input type="number" name="price" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>Cost Price</label><input type="number" name="costPrice" step="0.01" placeholder="0.00"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Quantity</label><input type="number" name="quantity" placeholder="0"></div>
+          <div class="form-group"><label>Reorder Level</label><input type="number" name="reorderLevel" placeholder="3"></div>
+        </div>
+        <div class="form-group"><label>Supplier</label><input type="text" name="supplier" placeholder="Supplier name"></div>
+        <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Additional notes..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('frameModal')">Cancel</button><button class="btn btn-primary" onclick="Frames.saveFrame()">Save Frame</button></div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="payModalTitle">Record Payment</h2><button class="modal-close" onclick="App.closeModal('payModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="payForm" onsubmit="event.preventDefault();Payments.savePayment()">
+        <div class="form-row">
+          <div class="form-group"><label>Receipt #</label><input type="text" name="receiptNo" id="payReceiptNo" placeholder="Auto-generated"></div>
+          <div class="form-group"><label>Date</label><input type="date" name="paymentDate"></div>
+        </div>
+        <div class="form-group"><label>Client *</label><select name="clientId" id="payClientSelect"><option value="">Select</option></select></div>
+        <div class="form-group"><label>Linked Order</label><select name="orderId" id="payOrderSelect"><option value="">No linked order</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Type</label><select name="type"><option>Payment</option><option>Refund</option></select></div>
+          <div class="form-group"><label>Amount *</label><input type="number" name="amount" id="payAmount" step="0.01" placeholder="0.00" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Payment Method</label><select name="method"><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Insurance</option><option>Mobile Money</option><option>Other</option></select></div>
+          <div class="form-group"><label>Status</label><select name="status"><option>Paid</option><option>Partial</option><option>Pending</option><option>Refunded</option></select></div>
+        </div>
+        <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Payment notes..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('payModal')">Cancel</button><button class="btn btn-primary" onclick="Payments.savePayment()">Save Payment</button></div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/db.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/clients.js"></script>
+<script src="js/examinations.js"></script>
+<script src="js/appointments.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/frames.js"></script>
+<script src="js/payments.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
