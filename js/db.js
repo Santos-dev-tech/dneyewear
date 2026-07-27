@@ -1,9 +1,9 @@
 /**
- * OpticalHMS Database Layer
+ * DN Eyewear — Database Layer
  * localStorage abstraction with CRUD operations
  */
 const DB = {
-  _collections: ['clients', 'examinations', 'appointments', 'orders', 'frames', 'payments', 'settings'],
+  _collections: ['clients', 'examinations', 'appointments', 'orders', 'frames', 'lenses', 'payments', 'settings'],
 
   init() {
     this._collections.forEach(col => {
@@ -14,11 +14,12 @@ const DB = {
     // Initialize settings object
     if (!localStorage.getItem('ohms_company')) {
       localStorage.setItem('ohms_company', JSON.stringify({
-        name: 'OptiCare Vision Center',
-        address: '',
-        phone: '',
-        email: '',
-        currency: 'USD'
+        name: 'DN Eyewear',
+        address: 'Kai Plaza, 4th Floor, RM 11, Nairobi CBD',
+        phone: '0740 648 488',
+        email: 'info@dneyewear.co.ke',
+        currency: 'KES',
+        whatsapp: '254740648488'
       }));
     }
   },
@@ -101,8 +102,8 @@ const DB = {
       activities = JSON.parse(localStorage.getItem('ohms_activity')) || [];
     } catch { activities = []; }
 
-    const labels = { clients: 'Client', examinations: 'Examination', appointments: 'Appointment', orders: 'Order', frames: 'Frame', payments: 'Payment' };
-    const name = item.fullName || item.clientName || item.type || '';
+    const labels = { clients: 'Client', examinations: 'Examination', appointments: 'Appointment', orders: 'Order', frames: 'Frame', lenses: 'Lens', payments: 'Payment' };
+    const name = item.fullName || item.clientName || item.name || item.type || '';
 
     activities.unshift({
       id: this._generateId(),
@@ -170,6 +171,7 @@ const DB = {
     const orders = this.getAll('orders');
     const payments = this.getAll('payments');
     const frames = this.getAll('frames');
+    const lenses = this.getAll('lenses');
     const today = new Date().toISOString().split('T')[0];
 
     const todayAppts = appointments.filter(a => a.date === today);
@@ -178,6 +180,7 @@ const DB = {
       .filter(p => p.type !== 'Refund' && p.status !== 'Refunded')
       .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
     const totalFrames = frames.reduce((s, f) => s + (parseInt(f.quantity) || 0), 0);
+    const totalLenses = lenses.reduce((s, l) => s + (parseInt(l.quantity) || 0), 0);
 
     return {
       totalClients: clients.length,
@@ -185,7 +188,15 @@ const DB = {
       pendingOrders: pendingOrders.length,
       totalRevenue,
       totalFrames,
+      totalLenses,
       todayApptsList: todayAppts
     };
+  },
+
+  // ── Currency helper ──────────────────────────────────
+  formatCurrency(amount) {
+    const company = this.getCompany();
+    const currency = company.currency || 'KES';
+    return `${currency} ${Number(amount||0).toLocaleString()}`;
   }
 };

@@ -1,18 +1,59 @@
 /**
- * OpticalHMS Application Core
- * SPA Router, Navigation, Initialization
+ * DN Eyewear — Application Core
+ * Login, SPA Router, Navigation, Initialization
  */
 const App = {
   currentPage: 'dashboard',
   currentClientId: null,
+  DEMO_EMAIL: 'admin@dneyewear.com',
+  DEMO_PASS: 'demo2024',
 
   init() {
     DB.init();
+    this.checkAuth();
+  },
+
+  // ── Authentication ──────────────────────────────────
+  checkAuth() {
+    const loggedIn = sessionStorage.getItem('dn_logged_in');
+    if (loggedIn === 'true') {
+      this.showApp();
+    } else {
+      this.showLogin();
+    }
+  },
+
+  showLogin() {
+    document.getElementById('loginOverlay').classList.remove('hidden');
+  },
+
+  showApp() {
+    document.getElementById('loginOverlay').classList.add('hidden');
     this.setupNavigation();
     this.setupGlobalSearch();
     this.setupModalHandlers();
     this.navigate('dashboard');
     this.updateCompanyName();
+  },
+
+  handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    const errorEl = document.getElementById('loginError');
+
+    if (email === this.DEMO_EMAIL && pass === this.DEMO_PASS) {
+      sessionStorage.setItem('dn_logged_in', 'true');
+      errorEl.classList.remove('visible');
+      this.showApp();
+    } else {
+      errorEl.classList.add('visible');
+    }
+  },
+
+  logout() {
+    if (!confirm('Sign out of DN Eyewear?')) return;
+    sessionStorage.removeItem('dn_logged_in');
+    location.reload();
   },
 
   // ── Navigation ───────────────────────────────────────
@@ -49,6 +90,9 @@ const App = {
 
     this.currentPage = page;
 
+    // Close mobile sidebar
+    document.querySelector('.sidebar').classList.remove('mobile-open');
+
     // Initialize page content
     switch (page) {
       case 'dashboard': Dashboard.render(); break;
@@ -56,6 +100,7 @@ const App = {
       case 'client-profile': Clients.renderProfile(data); break;
       case 'examinations': Examinations.render(); break;
       case 'appointments': Appointments.render(); break;
+      case 'lens-finder': LensFinder.render(); break;
       case 'orders': Orders.render(); break;
       case 'frames': Frames.render(); break;
       case 'payments': Payments.render(); break;
@@ -156,13 +201,13 @@ const App = {
   formatDate(dateStr) {
     if (!dateStr) return '—';
     const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('en-KE', { year: 'numeric', month: 'short', day: 'numeric' });
   },
 
   formatDateTime(dateStr) {
     if (!dateStr) return '—';
     const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString('en-KE', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   },
 
   timeAgo(dateStr) {
@@ -198,6 +243,13 @@ const App = {
   getClientName(clientId) {
     const client = DB.getById('clients', clientId);
     return client ? client.fullName : 'Unknown';
+  },
+
+  // WhatsApp helper
+  sendWhatsApp(phone, message) {
+    const clean = phone.replace(/[^0-9]/g, '');
+    const num = clean.startsWith('0') ? '254' + clean.substring(1) : clean;
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(message)}`, '_blank');
   },
 
   // Mobile sidebar toggle

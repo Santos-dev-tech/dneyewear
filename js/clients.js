@@ -125,6 +125,7 @@ const Clients = {
           <button class="btn btn-primary" onclick="Examinations.openAddForClient('${c.id}')">+ Exam</button>
           <button class="btn btn-secondary" onclick="Appointments.openAddForClient('${c.id}')">+ Appointment</button>
           <button class="btn btn-secondary" onclick="Orders.openAddForClient('${c.id}')">+ Order</button>
+          ${c.phone?'<button class="btn btn-whatsapp btn-sm" onclick="App.sendWhatsApp(\''+c.phone+'\',\'Hi '+c.fullName+'! This is DN Eyewear. 👓\')">💬 WhatsApp</button>':''}
         </div>
       </div>
       <div class="profile-grid">
@@ -183,6 +184,6 @@ const Clients = {
 
   _renderOrdersTab(ords) {
     if (!ords.length) return '<div class="empty-state-mini"><p>No orders</p></div>';
-    return '<div class="mini-table">'+ords.map(o=>`<div class="mini-row"><span>${App.formatDate(o.createdAt)}</span><span>${o.frameType||''} / ${o.lensType||''}</span><span>${o.totalPrice?'$'+o.totalPrice:''}</span><span class="badge badge-${(o.status||'pending').toLowerCase()}">${o.status||'Pending'}</span></div>`).join('')+'</div>';
+    return '<div class="mini-table">'+ords.map(o=>`<div class="mini-row"><span>${App.formatDate(o.createdAt)}</span><span>${o.frameType||''} / ${o.lensType||''}</span><span>${o.totalPrice?DB.formatCurrency(o.totalPrice):''}</span><span class="badge badge-${(o.status||'pending').toLowerCase()}">${o.status||'Pending'}</span></div>`).join('')+'</div>';
   }
 };

@@ -3,18 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="OptiCare Vision Center - Optical Hospital Management System for tracking client data, eye examinations, prescriptions, appointments and orders">
-  <title>OptiCare HMS — Optical Management System</title>
+  <meta name="description" content="DN Eyewear — Optical Management System for tracking client data, eye examinations, prescriptions, lens inventory, appointments and orders">
+  <title>DN Eyewear — Optical Management System</title>
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
+
+<!-- Login Screen -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-container">
+    <div class="login-brand">
+      <div class="login-logo">👓</div>
+      <h1>DN Eyewear</h1>
+      <p>Your Trendy Affordable Optical Boutique</p>
+    </div>
+    <div class="login-card">
+      <h2>Sign in to Dashboard</h2>
+      <div class="login-error" id="loginError">Invalid email or password. Please try again.</div>
+      <form id="loginForm" onsubmit="event.preventDefault();App.handleLogin()">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-btn">Sign In</button>
+      </form>
+      <div class="demo-credentials">
+        <div class="demo-title">🔑 Demo Credentials</div>
+        <div class="demo-cred">Email: <span>admin@dneyewear.com</span></div>
+        <div class="demo-cred">Password: <span>demo2024</span></div>
+      </div>
+    </div>
+    <div class="login-location">📍 Nairobi CBD, Kai Plaza, 4th Floor, RM 11</div>
+    <div class="login-footer">© 2024 DN Eyewear · <a href="https://wa.me/254740648488" target="_blank">WhatsApp: 0740 648 488</a></div>
+  </div>
+</div>
+
+<!-- Main App -->
 <div class="app-layout">
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-brand">
-      <div class="brand-icon">👁️</div>
-      <div class="brand-text"><h2 id="companyName">OptiCare</h2><span>Vision Center</span></div>
+      <div class="brand-icon">👓</div>
+      <div class="brand-text"><h2 id="companyName">DN Eyewear</h2><span>Optical Boutique</span></div>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section">Main</div>
@@ -23,9 +58,11 @@
       <div class="nav-section">Clinical</div>
       <a class="nav-item" data-page="examinations"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Examinations</a>
       <a class="nav-item" data-page="appointments"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Appointments</a>
+      <div class="nav-section">Inventory</div>
+      <a class="nav-item" data-page="lens-finder"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>Lens Finder</a>
+      <a class="nav-item" data-page="frames"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 7V5a2 2 0 012-2h6a2 2 0 012 2v2"/></svg>Frames</a>
       <div class="nav-section">Business</div>
       <a class="nav-item" data-page="orders"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>Orders</a>
-      <a class="nav-item" data-page="frames"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 7V5a2 2 0 012-2h6a2 2 0 012 2v2"/></svg>Frames</a>
       <a class="nav-item" data-page="payments"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>Payments</a>
       <div class="nav-section">System</div>
       <a class="nav-item" data-page="settings"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</a>
@@ -42,7 +79,10 @@
           <input type="text" id="globalSearch" placeholder="Search clients...">
         </div>
       </div>
-      <div class="user-menu"><div class="user-avatar">A</div></div>
+      <div class="user-menu">
+        <div class="user-info"><span class="user-name">Admin</span><span class="user-role">DN Eyewear</span></div>
+        <div class="user-avatar" onclick="App.logout()" title="Logout">A</div>
+      </div>
     </header>
 
     <div class="content-area">
@@ -51,6 +91,7 @@
       <div class="page" id="page-client-profile"></div>
       <div class="page" id="page-examinations"></div>
       <div class="page" id="page-appointments"></div>
+      <div class="page" id="page-lens-finder"></div>
       <div class="page" id="page-orders"></div>
       <div class="page" id="page-frames"></div>
       <div class="page" id="page-payments"></div>
@@ -58,6 +99,9 @@
     </div>
   </div>
 </div>
+
+<!-- WhatsApp Float Button -->
+<button class="wa-float" onclick="window.open('https://wa.me/254740648488','_blank')" title="Chat on WhatsApp">💬</button>
 
 <!-- Modals -->
 <!-- Client Modal -->
@@ -68,14 +112,14 @@
       <form id="clientForm" onsubmit="event.preventDefault();Clients.saveClient()">
         <div class="form-group"><label>Full Name *</label><input type="text" name="fullName" required placeholder="Enter full name"></div>
         <div class="form-row">
-          <div class="form-group"><label>Phone</label><input type="text" name="phone" placeholder="Phone number"></div>
+          <div class="form-group"><label>Phone</label><input type="text" name="phone" placeholder="+254 7XX XXX XXX"></div>
           <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="Email address"></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Date of Birth</label><input type="date" name="dob"></div>
           <div class="form-group"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
         </div>
-        <div class="form-group"><label>National ID</label><input type="text" name="nationalId" placeholder="ID number"></div>
+        <div class="form-group"><label>National ID / Passport</label><input type="text" name="nationalId" placeholder="ID number"></div>
         <div class="form-group"><label>Address</label><input type="text" name="address" placeholder="Full address"></div>
         <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Additional notes..."></textarea></div>
       </form>
@@ -132,7 +176,7 @@
           <div class="form-group"><label>Time</label><input type="time" name="time"></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Type</label><select name="type"><option>Eye Exam</option><option>Follow-up</option><option>Fitting</option><option>Consultation</option><option>Contact Lens</option><option>Other</option></select></div>
+          <div class="form-group"><label>Type</label><select name="type"><option>Eye Exam</option><option>Follow-up</option><option>Fitting</option><option>Consultation</option><option>Contact Lens</option><option>Bluelight Fitting</option><option>Other</option></select></div>
           <div class="form-group"><label>Status</label><select name="status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option><option>No-show</option></select></div>
         </div>
         <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Appointment notes..."></textarea></div>
@@ -150,15 +194,15 @@
       <form id="orderForm" onsubmit="event.preventDefault();Orders.saveOrder()">
         <div class="form-group"><label>Client *</label><select name="clientId" id="orderClientSelect"><option value="">Select</option></select></div>
         <div class="form-row">
-          <div class="form-group"><label>Frame Type</label><input type="text" name="frameType" placeholder="e.g. Ray-Ban RB5154"></div>
-          <div class="form-group"><label>Lens Type</label><select name="lensType"><option value="">Select</option><option>Single Vision</option><option>Bifocal</option><option>Progressive</option><option>Reading</option><option>Contact Lens</option></select></div>
+          <div class="form-group"><label>Frame Type</label><input type="text" name="frameType" placeholder="e.g. Cat Eye Rose Gold"></div>
+          <div class="form-group"><label>Lens Type</label><select name="lensType"><option value="">Select</option><option>Single Vision</option><option>Bifocal</option><option>Progressive</option><option>Reading</option><option>Bluelight Filter</option><option>Photochromic</option><option>Contact Lens</option></select></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Coating</label><select name="coating"><option value="">Select</option><option>Anti-reflective</option><option>Blue-light filter</option><option>Anti-scratch</option><option>UV Protection</option><option>Photochromic</option></select></div>
           <div class="form-group"><label>Tint</label><input type="text" name="tint" placeholder="e.g. Clear, Light gray"></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Total Price</label><input type="number" name="totalPrice" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>Total Price (KES)</label><input type="number" name="totalPrice" step="1" placeholder="0"></div>
           <div class="form-group"><label>Status</label><select name="status"><option>Pending</option><option>Processing</option><option>Ready</option><option>Delivered</option><option>Cancelled</option></select></div>
         </div>
         <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Order notes..."></textarea></div>
@@ -178,21 +222,24 @@
     <div class="modal-body">
       <form id="frameForm" onsubmit="event.preventDefault();Frames.saveFrame()">
         <div class="form-row">
-          <div class="form-group"><label>Brand *</label><input type="text" name="brand" required placeholder="e.g. Ray-Ban"></div>
-          <div class="form-group"><label>Model *</label><input type="text" name="model" required placeholder="e.g. RB5154"></div>
+          <div class="form-group"><label>Brand *</label><input type="text" name="brand" required placeholder="e.g. DN Classic"></div>
+          <div class="form-group"><label>Model *</label><input type="text" name="model" required placeholder="e.g. Cat Eye 201"></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>SKU</label><input type="text" name="sku" placeholder="Stock keeping unit"></div>
-          <div class="form-group"><label>Category</label><select name="category"><option value="">Select</option><option>Full Rim</option><option>Half Rim</option><option>Rimless</option><option>Aviator</option><option>Cat Eye</option><option>Round</option><option>Square</option><option>Sport</option><option>Kids</option></select></div>
+          <div class="form-group"><label>Category</label><select name="category"><option value="">Select</option><option>Full Rim</option><option>Half Rim</option><option>Rimless</option><option>Aviator</option><option>Cat Eye</option><option>Round</option><option>Square</option><option>Rectangle</option><option>Sport</option><option>Kids</option><option>Flexi</option></select></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Color</label><input type="text" name="color" placeholder="e.g. Black/Gold"></div>
-          <div class="form-group"><label>Material</label><select name="material"><option value="">Select</option><option>Metal</option><option>Acetate</option><option>Titanium</option><option>TR-90</option><option>Stainless Steel</option><option>Wood</option><option>Other</option></select></div>
+          <div class="form-group"><label>Target</label><select name="target"><option value="">Select</option><option>Ladies</option><option>Mens</option><option>Kids</option><option>Unisex</option></select></div>
+          <div class="form-group"><label>Material</label><select name="material"><option value="">Select</option><option>Metal</option><option>Acetate</option><option>Titanium</option><option>TR-90</option><option>Flexi</option><option>Stainless Steel</option><option>Other</option></select></div>
         </div>
-        <div class="form-group"><label>Size</label><input type="text" name="size" placeholder="e.g. 52-18-140"></div>
         <div class="form-row">
-          <div class="form-group"><label>Selling Price</label><input type="number" name="price" step="0.01" placeholder="0.00"></div>
-          <div class="form-group"><label>Cost Price</label><input type="number" name="costPrice" step="0.01" placeholder="0.00"></div>
+          <div class="form-group"><label>Color</label><input type="text" name="color" placeholder="e.g. Rose Gold"></div>
+          <div class="form-group"><label>Size</label><input type="text" name="size" placeholder="e.g. 52-18-140"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Selling Price (KES)</label><input type="number" name="price" step="1" placeholder="0"></div>
+          <div class="form-group"><label>Cost Price (KES)</label><input type="number" name="costPrice" step="1" placeholder="0"></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Quantity</label><input type="number" name="quantity" placeholder="0"></div>
@@ -203,6 +250,39 @@
       </form>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('frameModal')">Cancel</button><button class="btn btn-primary" onclick="Frames.saveFrame()">Save Frame</button></div>
+  </div>
+</div>
+
+<!-- Lens Modal -->
+<div class="modal-overlay" id="lensModal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="lensModalTitle">Add Lens</h2><button class="modal-close" onclick="App.closeModal('lensModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="lensForm" onsubmit="event.preventDefault();LensFinder.saveLens()">
+        <div class="form-row">
+          <div class="form-group"><label>Lens Name *</label><input type="text" name="name" required placeholder="e.g. Standard Bluelight 1.56"></div>
+          <div class="form-group"><label>Brand</label><input type="text" name="brand" placeholder="e.g. Essilor, Hoya"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Lens Type *</label><select name="type" required><option value="">Select</option><option>Single Vision</option><option>Bifocal</option><option>Progressive</option><option>Reading</option><option>Bluelight Filter</option><option>Photochromic</option><option>Sunglasses</option></select></div>
+          <div class="form-group"><label>Index</label><select name="index"><option value="">Select</option><option>1.50</option><option>1.56</option><option>1.61</option><option>1.67</option><option>1.74</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Coating</label><select name="coating"><option value="">None</option><option>Anti-reflective</option><option>Blue-light filter</option><option>Anti-scratch</option><option>UV Protection</option><option>Hydrophobic</option><option>Multi-coat</option></select></div>
+          <div class="form-group"><label>Material</label><select name="material"><option value="">Select</option><option>CR-39</option><option>Polycarbonate</option><option>High Index</option><option>Trivex</option><option>Glass</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Sphere Range</label><input type="text" name="sphereRange" placeholder="e.g. -8.00 to +6.00"></div>
+          <div class="form-group"><label>Cylinder Range</label><input type="text" name="cylinderRange" placeholder="e.g. 0 to -4.00"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Price (KES)</label><input type="number" name="price" step="1" placeholder="0"></div>
+          <div class="form-group"><label>Stock Qty</label><input type="number" name="quantity" placeholder="0"></div>
+        </div>
+        <div class="form-group"><label>Features / Notes</label><textarea name="notes" placeholder="Key features, best suited for..."></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="App.closeModal('lensModal')">Cancel</button><button class="btn btn-primary" onclick="LensFinder.saveLens()">Save Lens</button></div>
   </div>
 </div>
 
@@ -220,10 +300,10 @@
         <div class="form-group"><label>Linked Order</label><select name="orderId" id="payOrderSelect"><option value="">No linked order</option></select></div>
         <div class="form-row">
           <div class="form-group"><label>Type</label><select name="type"><option>Payment</option><option>Refund</option></select></div>
-          <div class="form-group"><label>Amount *</label><input type="number" name="amount" id="payAmount" step="0.01" placeholder="0.00" required></div>
+          <div class="form-group"><label>Amount (KES) *</label><input type="number" name="amount" id="payAmount" step="1" placeholder="0" required></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Payment Method</label><select name="method"><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Insurance</option><option>Mobile Money</option><option>Other</option></select></div>
+          <div class="form-group"><label>Payment Method</label><select name="method"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Insurance</option><option>Other</option></select></div>
           <div class="form-group"><label>Status</label><select name="status"><option>Paid</option><option>Partial</option><option>Pending</option><option>Refunded</option></select></div>
         </div>
         <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Payment notes..."></textarea></div>
@@ -233,6 +313,9 @@
   </div>
 </div>
 
+<!-- Print Receipt (hidden) -->
+<div id="printReceipt" class="print-receipt" style="display:none"></div>
+
 <!-- Scripts -->
 <script src="js/db.js"></script>
 <script src="js/dashboard.js"></script>
@@ -241,6 +324,7 @@
 <script src="js/appointments.js"></script>
 <script src="js/orders.js"></script>
 <script src="js/frames.js"></script>
+<script src="js/lens-finder.js"></script>
 <script src="js/payments.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/app.js"></script>

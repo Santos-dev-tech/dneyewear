@@ -1,5 +1,6 @@
 /**
- * OpticalHMS Payments Module
+ * DN Eyewear — Payments Module
+ * KES currency, M-Pesa support, DN branded receipt
  */
 const Payments = {
   editingId: null,
@@ -14,15 +15,15 @@ const Payments = {
       <div class="page-header"><div><h1 class="page-title">Payments</h1><p class="page-subtitle">${payments.length} transaction${payments.length!==1?'s':''}</p></div>
         <div class="header-actions"><button class="btn btn-primary" onclick="Payments.openAddModal()">+ Record Payment</button></div></div>
       <div class="stats-grid" style="margin-bottom:20px">
-        <div class="stat-card"><div class="stat-icon revenue-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="stat-content"><span class="stat-value">$${totalPaid.toLocaleString()}</span><span class="stat-label">Total Collected</span></div></div>
-        <div class="stat-card"><div class="stat-icon appts-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></div><div class="stat-content"><span class="stat-value">$${totalRefund.toLocaleString()}</span><span class="stat-label">Total Refunds</span></div></div>
-        <div class="stat-card"><div class="stat-icon clients-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="stat-content"><span class="stat-value">$${(totalPaid-totalRefund).toLocaleString()}</span><span class="stat-label">Net Revenue</span></div></div>
+        <div class="stat-card"><div class="stat-icon revenue-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="stat-content"><span class="stat-value">${DB.formatCurrency(totalPaid)}</span><span class="stat-label">Total Collected</span></div></div>
+        <div class="stat-card"><div class="stat-icon appts-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></div><div class="stat-content"><span class="stat-value">${DB.formatCurrency(totalRefund)}</span><span class="stat-label">Total Refunds</span></div></div>
+        <div class="stat-card"><div class="stat-icon clients-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="stat-content"><span class="stat-value">${DB.formatCurrency(totalPaid-totalRefund)}</span><span class="stat-label">Net Revenue</span></div></div>
         <div class="stat-card"><div class="stat-icon orders-icon"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="stat-content"><span class="stat-value">${pendingCount}</span><span class="stat-label">Unpaid Orders</span></div></div>
       </div>
       <div class="card"><div class="card-header">
         <div class="table-search"><input type="text" id="paySearch" placeholder="Search by client or receipt..." oninput="Payments.filterList()"></div>
-        <div class="filter-group">
-          <select id="payMethodFilter" onchange="Payments.filterList()"><option value="">All Methods</option><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Insurance</option><option>Mobile Money</option><option>Other</option></select>
+        <div class="filter-group" style="display:flex;gap:8px">
+          <select id="payMethodFilter" onchange="Payments.filterList()"><option value="">All Methods</option><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Insurance</option><option>Other</option></select>
           <select id="payStatusFilter" onchange="Payments.filterList()"><option value="">All Status</option><option>Paid</option><option>Partial</option><option>Pending</option><option>Refunded</option></select>
         </div>
       </div>
@@ -36,13 +37,14 @@ const Payments = {
       <td><code>${p.receiptNo||'—'}</code></td>
       <td><span class="client-link" onclick="App.navigate('client-profile','${p.clientId}')">${p.clientName||App.getClientName(p.clientId)}</span></td>
       <td>${p.type||'Payment'}</td>
-      <td class="${p.type==='Refund'?'text-danger':'text-success'}"><strong>${p.type==='Refund'?'-':''}$${parseFloat(p.amount||0).toFixed(2)}</strong></td>
+      <td class="${p.type==='Refund'?'text-danger':'text-success'}"><strong>${p.type==='Refund'?'-':''}${DB.formatCurrency(p.amount)}</strong></td>
       <td>${p.method||'—'}</td>
       <td><span class="badge badge-${(p.status||'paid').toLowerCase()}">${p.status||'Paid'}</span></td>
       <td>${App.formatDate(p.paymentDate||p.createdAt)}</td>
       <td><div class="action-btns">
         <button class="btn-icon" onclick="Payments.openEditModal('${p.id}')" title="Edit">✏️</button>
         <button class="btn-icon" onclick="Payments.printReceipt('${p.id}')" title="Print Receipt">🖨️</button>
+        <button class="btn-icon" onclick="Payments.shareReceiptWhatsApp('${p.id}')" title="WhatsApp Receipt" style="color:#25d366">💬</button>
         <button class="btn-icon btn-icon-danger" onclick="Payments.deletePayment('${p.id}')" title="Delete">🗑️</button>
       </div></td></tr>`).join('')}</tbody></table>`;
   },
@@ -65,7 +67,7 @@ const Payments = {
     return orders.filter(o=>o.status!=='Cancelled'&&!paidOrderIds.includes(o.id));
   },
 
-  _generateReceipt() { return 'RCP-'+Date.now().toString(36).toUpperCase(); },
+  _generateReceipt() { return 'DN-'+Date.now().toString(36).toUpperCase(); },
 
   openAddModal() {
     this.editingId=null;
@@ -106,7 +108,7 @@ const Payments = {
 
   _populateOrders() {
     const s=document.getElementById('payOrderSelect');
-    s.innerHTML='<option value="">No linked order</option>'+DB.getAll('orders').map(o=>`<option value="${o.id}">${o.clientName||App.getClientName(o.clientId)} — ${o.frameType||'Order'} ($${o.totalPrice||0})</option>`).join('');
+    s.innerHTML='<option value="">No linked order</option>'+DB.getAll('orders').map(o=>`<option value="${o.id}">${o.clientName||App.getClientName(o.clientId)} — ${o.frameType||'Order'} (${DB.formatCurrency(o.totalPrice)})</option>`).join('');
   },
 
   savePayment() {
@@ -128,18 +130,29 @@ const Payments = {
     const p=DB.getById('payments',id); if(!p)return;
     const company=DB.getCompany();
     const w=window.open('','','width=400,height=600');
-    w.document.write(`<html><head><title>Receipt ${p.receiptNo}</title><style>body{font-family:monospace;padding:20px;max-width:350px;margin:0 auto}h2{text-align:center;margin:0}hr{border:1px dashed #ccc}.row{display:flex;justify-content:space-between;padding:4px 0}.total{font-size:1.3em;font-weight:bold;border-top:2px solid #000;margin-top:8px;padding-top:8px}.center{text-align:center}</style></head><body>
-    <h2>${company.name||'OptiCare'}</h2><p class="center">${company.address||''}<br>${company.phone||''}</p><hr>
+    w.document.write(`<html><head><title>Receipt ${p.receiptNo}</title><style>body{font-family:'Segoe UI',sans-serif;padding:20px;max-width:350px;margin:0 auto;color:#222}h2{text-align:center;margin:0;color:#b8922e}hr{border:1px dashed #ccc}.row{display:flex;justify-content:space-between;padding:4px 0}.total{font-size:1.3em;font-weight:bold;border-top:2px solid #b8922e;margin-top:8px;padding-top:8px;color:#b8922e}.center{text-align:center}.logo{font-size:2em;text-align:center}</style></head><body>
+    <div class="logo">👓</div>
+    <h2>${company.name||'DN Eyewear'}</h2><p class="center" style="font-size:.85em;color:#666">Your Trendy Affordable Optical Boutique<br>${company.address||''}<br>📞 ${company.phone||''}</p><hr>
     <p class="center"><strong>RECEIPT</strong><br>${p.receiptNo}</p><hr>
     <div class="row"><span>Date:</span><span>${App.formatDate(p.paymentDate||p.createdAt)}</span></div>
     <div class="row"><span>Client:</span><span>${p.clientName||''}</span></div>
     <div class="row"><span>Method:</span><span>${p.method||''}</span></div>
     <div class="row"><span>Type:</span><span>${p.type||'Payment'}</span></div>
     <div class="row"><span>Status:</span><span>${p.status||''}</span></div>
-    <hr><div class="row total"><span>Amount:</span><span>$${parseFloat(p.amount||0).toFixed(2)}</span></div>
-    ${p.notes?'<hr><p>Notes: '+p.notes+'</p>':''}
-    <hr><p class="center">Thank you for your visit!</p>
+    <hr><div class="row total"><span>Amount:</span><span>${DB.formatCurrency(p.amount)}</span></div>
+    ${p.notes?'<hr><p style="font-size:.85em">Notes: '+p.notes+'</p>':''}
+    <hr><p class="center" style="color:#b8922e">✨ Thank you for choosing DN Eyewear! ✨<br><span style="font-size:.8em;color:#999">WhatsApp: 0740 648 488</span></p>
     <script>window.print();<\/script></body></html>`);
     w.document.close();
+  },
+
+  // Send receipt via WhatsApp
+  shareReceiptWhatsApp(id) {
+    const p = DB.getById('payments', id);
+    if (!p) return;
+    const client = DB.getById('clients', p.clientId);
+    const msg = `🧾 *DN Eyewear — Payment Receipt*\n\n📋 Receipt: ${p.receiptNo}\n📅 Date: ${App.formatDate(p.paymentDate||p.createdAt)}\n👤 Client: ${p.clientName}\n💳 Method: ${p.method||'—'}\n💰 Amount: ${DB.formatCurrency(p.amount)}\n📌 Status: ${p.status}\n\n📍 Kai Plaza, 4th Floor, RM 11, Nairobi CBD\n📞 0740 648 488\n\nThank you for choosing DN Eyewear! 👓✨`;
+    const phone = client?.phone || '';
+    App.sendWhatsApp(phone, msg);
   }
 };

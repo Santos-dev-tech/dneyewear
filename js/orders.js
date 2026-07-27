@@ -1,5 +1,6 @@
 /**
- * OpticalHMS Orders Module
+ * DN Eyewear — Orders Module
+ * With WhatsApp sharing and KES currency
  */
 const Orders = {
   editingId: null,
@@ -24,9 +25,10 @@ const Orders = {
     return `<table class="data-table"><thead><tr><th>Client</th><th>Frame</th><th>Lens</th><th>Coating</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>${orders.map(o=>`<tr>
       <td><span class="client-link" onclick="App.navigate('client-profile','${o.clientId}')">${o.clientName||App.getClientName(o.clientId)}</span></td>
       <td>${o.frameType||'—'}</td><td>${o.lensType||'—'}</td><td>${o.coating||'—'}</td>
-      <td>${o.totalPrice?'$'+parseFloat(o.totalPrice).toLocaleString():'—'}</td>
+      <td>${o.totalPrice?DB.formatCurrency(o.totalPrice):'—'}</td>
       <td><span class="badge badge-${(o.status||'pending').toLowerCase()}">${o.status||'Pending'}</span></td>
       <td><div class="action-btns">
+        <button class="btn-icon" onclick="Orders.shareWhatsApp('${o.id}')" title="WhatsApp" style="color:#25d366">💬</button>
         <button class="btn-icon" onclick="Orders.openEditModal('${o.id}')" title="Edit">✏️</button>
         <button class="btn-icon btn-icon-danger" onclick="Orders.deleteOrder('${o.id}')" title="Delete">🗑️</button>
       </div></td></tr>`).join('')}</tbody></table>`;
@@ -36,7 +38,8 @@ const Orders = {
     const q = document.getElementById('orderSearch').value.toLowerCase();
     const sf = document.getElementById('orderStatusFilter').value;
     let orders = DB.getAll('orders');
-    if (q) orders = orders.filter(o=>(o.clientName||App.getClientName(o.clientId)).toLowerCase().includes(q));
+    if (q) orders = orders.filter(o=>(o.clientName||App.getClientName(o.clientId)).toLowerCase().includes(q)||
+      (o.frameType||'').toLowerCase().includes(q)||(o.lensType||'').toLowerCase().includes(q));
     if (sf) orders = orders.filter(o=>o.status===sf);
     document.getElementById('ordersTableWrap').innerHTML = this._table(orders);
   },
@@ -64,6 +67,16 @@ const Orders = {
     else{DB.add('orders',d);App.showToast('Order created');}
     App.closeModal('orderModal');
     if(App.currentPage==='client-profile')Clients.renderProfile(d.clientId); else this.render();
+  },
+
+  // WhatsApp order sharing
+  shareWhatsApp(id) {
+    const o = DB.getById('orders', id);
+    if (!o) return;
+    const client = DB.getById('clients', o.clientId);
+    const msg = `🔔 *DN Eyewear — Order Update*\n\nHi ${o.clientName}! 👋\n\n📋 *Order Details:*\n• Frame: ${o.frameType||'TBD'}\n• Lens: ${o.lensType||'TBD'}\n• Coating: ${o.coating||'None'}\n• Total: ${DB.formatCurrency(o.totalPrice)}\n• Status: ${o.status}\n\n📍 Kai Plaza, 4th Floor, RM 11\n📞 0740 648 488\n\nThank you for choosing DN Eyewear! 👓`;
+    const phone = client?.phone || '';
+    App.sendWhatsApp(phone, msg);
   },
 
   deleteOrder(id){if(!confirm('Delete this order?'))return;DB.delete('orders',id);App.showToast('Deleted','info');this.render();}
